@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
             | (koyu ? 0 : View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR));
-        web.setBackgroundColor(koyu ? 0xFF101A19 : 0xFFDBE4E1);
+        web.setBackgroundColor(koyu ? 0xFF0B3541 : 0xFF7FDCD2);
     }
 
     private static boolean geceMi(Configuration c) {

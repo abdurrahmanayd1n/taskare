@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="simge">#14665F</color>
-    <color name="zemin">#DBE4E1</color>
+    <color name="zemin">#7FDCD2</color>
     <style name="Tema" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/zemin</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

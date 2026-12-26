@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="zemin">#101A19</color>
+    <color name="zemin">#0B3541</color>
     <style name="Tema" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/zemin</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

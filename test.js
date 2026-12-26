@@ -9,6 +9,7 @@ for (const id of ['1', '11', '1/1', '111', '1/1/1', '1111', '1/1/1/1', '11111', 
   '10/11', '01/11', '11/10', '11/01', '100/111', '001/111', '111/100', '111/001', '10/10/11', '01/01/11', '11/10/10', '11/01/01',
   '100/100/111', '001/001/111', '111/100/100', '111/001/001', '010/111', '111/010', '10/11/10', '01/11/01',
   '011/110', '110/011', '10/11/01', '01/11/10', '10/01', '01/10', '100/010/001', '001/010/100']) a.ok(M.SEKIL[id], id);
+a.equal(Object.keys(M.SEKIL).length, 41, 'yalnız Block Blast şekilleri');
 
 // Yerleştirme: sınır, çakışma, geçersiz hamle hiçbir şeyi değiştirmez
 let S = S0(); S.oyun.el = [P('111/111/111', 3), P('1'), P('11')];
@@ -23,8 +24,8 @@ a.ok(S.oyun.el.every(Boolean), 'el bitince yeni üçlü gelir');
 // Satır + sütun birlikte silinir, kesişim iki kez sayılmaz; tahta temizlenirse ek puan
 S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r === 3 || c === 4) && !(r === 3 && c === 4)); S.oyun.el = [P('1'), P('1'), P('1')];
 h = M.hamle(S, 0, 3, 4, rng);
-a.deepEqual([h.satir, h.sutun, h.temiz], [[3], [4], true]); a.equal(h.kazanc, 1 + 30 + M.TEMIZ); a.ok(S.oyun.tahta.every(v => !v));
-a.deepEqual([1, 2, 3, 4].map(M.cizgiPuani), [10, 30, 60, 100]);
+a.deepEqual([h.satir, h.sutun, h.temiz], [[3], [4], true]); a.equal(h.kazanc, 1 + 20 + M.TEMIZ); a.ok(S.oyun.tahta.every(v => !v));
+a.deepEqual([1, 2, 3, 4, 5, 6, 9].map(M.cizgiPuani), [10, 20, 60, 120, 200, 300, 300]);
 
 // Kombo: art arda silmede çarpan büyür, silmesiz 3. hamlede biter
 S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r < 2 && c < 7) || (r === 7 && c === 0)); S.oyun.el = [P('1'), P('1'), P('1')];
@@ -56,6 +57,38 @@ for (let oyun = 0; oyun < 60; oyun++) {
 }
 a.equal(gelen.size, Object.keys(M.SEKIL).length, 'bazı şekiller hiç gelmiyor');
 
+// Seri: bugün oynanmadıysa düne kadar sayılır, arada boş gün bitirir; ay ve yıl geçişi
+a.equal(M.gunEkle('2026-12-31', 1), '2027-01-01'); a.equal(M.gunEkle('2028-03-01', -1), '2028-02-29');
+a.equal(M.seri([], '2027-01-02'), 0); a.equal(M.seri(['2026-12-31', '2027-01-01'], '2027-01-02'), 2);
+a.equal(M.seri(['2026-12-31', '2027-01-01', '2027-01-02'], '2027-01-02'), 3); a.equal(M.seri(['2026-12-30', '2027-01-01'], '2027-01-02'), 1); a.equal(M.seri(['2026-12-31'], '2027-01-02'), 0);
+
+// Günlük: aynı gün aynı tahta; dolu çizgi yok; basit oyuncu her günü birkaç denemede kazanabiliyor
+let deneme = 0, enCok = 0;
+for (let n = 0; n < 90; n++) {
+  const g = M.gunEkle('2026-12-27', n), b = M.gunBolum(g);
+  a.deepEqual(b, M.gunBolum(g)); a.ok(b.hedef.n > 0);
+  for (let k = 0; k < 64; k++) a.ok(!b.inci[k] || b.tahta[k], 'boş karede inci');
+  for (let i = 0; i < 8; i++) { a.ok(b.tahta.some((v, k) => (k / 8 | 0) === i && !v)); a.ok(b.tahta.some((v, k) => k % 8 === i && !v)); }
+  S = S0(); let kac = 0;
+  do {
+    a.ok(++kac <= 40, g + ' kazanılamıyor'); M.gunBaslat(S, g, rng);
+    while (!S.gun.bitti) {
+      const i = S.gun.el.findIndex(p => p && M.yerler(S.gun.tahta, p.id).length);
+      const o = S.gun, inciVar = o.inci.reduce((x, y) => x + y);
+      const h = M.hamle(S, i, ...M.iyiYer(o.tahta, o.el[i].id), rng, o);
+      a.equal(h.inciler.length, inciVar - o.inci.reduce((x, y) => x + y));
+      a.deepEqual(M.kayitCoz(JSON.stringify(S), rng), S);
+    }
+  } while (!S.gun.kazandi);
+  deneme += kac; enCok = Math.max(enCok, kac);
+  a.deepEqual(S.gunler, [g]); a.equal(S.enSeri, 1); a.equal(S.rekor, 0); a.equal(S.ist.oyun, 0);
+}
+
+// 1.0 kaydı güncellemeden sonra aynen açılır
+const eski = { v: 1, oyun: { tahta: M.bosTahta().fill(3, 0, 5), el: [null, P('11', 2), P('1', 5)], puan: 412, kombo: 2, bos: 1, hamle: 30, eskiRekor: 900, bitti: false }, rekor: 900, ist: { oyun: 4, toplam: 2000, hamle: 200, cizgi: 40, enKombo: 5, enHamle: 90, temiz: 1 }, ayar: { ses: false, titresim: true, tema: 'koyu' } };
+a.deepEqual(M.kayitCoz(JSON.stringify(eski), rng), { ...eski, gun: null, gunler: [], enSeri: 0 });
+eski.oyun.el[1].id = '101/111'; a.equal(M.kayitCoz(JSON.stringify(eski), rng).oyun.el[1].id, '1'); a.equal(M.kayitCoz(JSON.stringify(eski), rng).oyun.puan, 412);
+
 // Bozuk kayıt oyunu düşürmez, sağlam kısmı korunur
 for (const x of [null, '', '{', '[]', '5', 'null']) a.equal(M.kayitCoz(x, rng).rekor, 0);
 for (const boz of [o => o.tahta.pop(), o => { o.tahta[0] = 99; }, o => { o.el[0] = P('toString'); }, o => { o.el = [null, null, null]; }, o => { o.puan = '5'; }]) {
@@ -63,9 +96,14 @@ for (const boz of [o => o.tahta.pop(), o => { o.tahta[0] = 99; }, o => { o.el[0]
   const y = M.kayitCoz(JSON.stringify(S), rng);
   a.equal(y.rekor, 77); a.equal(y.ayar.ses, false); a.equal(y.oyun.puan, 0); a.ok(y.oyun.el.every(Boolean)); a.equal(y.oyun.eskiRekor, 77);
 }
+S = S0(); M.gunBaslat(S, '2026-12-27', rng); S.gun.inci[0] = 5; S.gunler = ['2026-12-26', 'x', 7, '2026-99-99', '2026-12-26'];
+a.equal(M.kayitCoz(JSON.stringify(S), rng).gun, null); a.deepEqual(M.kayitCoz(JSON.stringify(S), rng).gunler, ['2026-12-26']);
+
+// Sözdizimi bozuk dosya APK'ya girmesin
+for (const f of fs.readdirSync(__dirname + '/web').filter(f => f.endsWith('.js'))) new (require('node:vm').Script)(fs.readFileSync(`${__dirname}/web/${f}`, 'utf8'), { filename: f });
 
 // Yayın bilgisi APK sürümüyle aynı olmalı, yoksa uygulama yanlış güncelleme sorar
 const bildirim = fs.readFileSync(__dirname + '/android/AndroidManifest.xml', 'utf8'), surum = require('./surum.json');
 a.equal(+bildirim.match(/versionCode="(\d+)"/)[1], surum.kod); a.equal(bildirim.match(/versionName="([^"]+)"/)[1], surum.ad);
 const ort = k => Math.round(puanlar.filter((_, i) => i % 2 === k).reduce((x, y) => x + y) / 30);
-console.log(`Tamam: ${gelen.size} şekil, ${uclu} üçlü çözülebilir; ortalama hamle rastgele ${ort(0)}, dikkatli ${ort(1)}`);
+console.log(`Tamam: ${gelen.size} şekil, ${uclu} üçlü çözülebilir; ortalama hamle rastgele ${ort(0)}, dikkatli ${ort(1)}; günlük bulmaca ort. ${(deneme / 90).toFixed(1)}, en çok ${enCok} deneme`);

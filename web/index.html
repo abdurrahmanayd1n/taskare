@@ -7,19 +7,29 @@
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
-<main id="oyun">
+<section id="ana" class="ekran">
+  <nav><button class="yuvar" id="istAc" aria-label="İstatistik ve takvim"></button><button class="yuvar" id="ayarAc" aria-label="Ayarlar"></button></nav>
+  <h1 id="logo" aria-label="Taşkare"></h1>
+  <div class="kartlar"><button id="gunAc" class="modKart"></button><button id="klasikAc" class="modKart"></button></div>
+</section>
+<main id="oyun" class="ekran gizli">
   <header>
-    <div class="rekor"><small>Rekor</small><b id="rekor">0</b></div>
-    <div class="puan"><b id="puan" aria-label="Puan">0</b><span id="kombo"></span></div>
-    <button id="menuAc" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg></button>
+    <button class="yuvar" id="evAc" aria-label="Ana ekran"></button>
+    <div class="puan"><div id="ust"></div><b id="puan"></b><div id="ilerleme"><i></i></div></div>
+    <button class="yuvar" id="menuAc" aria-label="Ayarlar"></button>
   </header>
-  <div id="tahta" aria-label="Oyun tahtası"><div id="kareler"></div><div id="efekt"></div></div>
+  <div id="tahta" aria-label="Oyun tahtası"><div id="hale"></div><div id="kareler"></div><div id="kombo"></div></div>
   <div id="el" aria-label="Eldeki parçalar"></div>
 </main>
 <div id="tutulan" aria-hidden="true"></div>
+<canvas id="tuval" aria-hidden="true"></canvas>
+<div id="yazilar" aria-hidden="true"></div>
 <dialog id="pencere"></dialog>
 <div id="duyuru" role="status" aria-live="polite"></div>
 <script src="mantik.js"></script>
+<script src="sesler.js"></script>
+<script src="cizim.js"></script>
+<script src="efekt.js"></script>
 <script src="ses.js"></script>
 <script src="arayuz.js"></script>
 </body>
