@@ -245,6 +245,7 @@ const isler = {
   titresim() { S.ayar.titresim = !S.ayar.titresim; ayarDegisti(); if (S.ayar.titresim) navigator.vibrate?.(20); },
   tema(b) { S.ayar.tema = b.dataset.t; ayarDegisti(); temaUygula(); },
   guncel: () => guncelSor(),
+  ara(b) { b.lastElementChild.textContent = 'Bakılıyor…'; guncelBak(true); },
   kur() { iniyor = true; kurDugme(); Kabuk.guncelle(); },
 };
 addEventListener('click', e => { if (e.target.closest('button')) Ses.cal('dugme'); }, true);
@@ -263,7 +264,8 @@ function ayarlar() {
     ${yeniSurum ? '<button class="dugme ana" data-is="guncel">Güncelleme hazır</button>' : ''}
     ${oyunda ? `<button class="dugme ana" data-is="kapat">Devam et</button><div class="ikili"><button class="dugme" data-is="${aktif().hamle ? 'sor' : 'kapat'}">Baştan</button><button class="dugme" data-is="ana">Ana ekran</button></div>` : ''}
     <section>${anahtar('Ses', 'ses')}${anahtar('Titreşim', 'titresim')}
-    <div class="satir">Tema<span class="secim">${[['oto', 'Oto'], ['acik', 'Açık'], ['koyu', 'Koyu']].map(([k, ad]) => `<button data-is="tema" data-t="${k}" aria-pressed="${S.ayar.tema === k}">${ad}</button>`).join('')}</span></div></section>
+    <div class="satir">Tema<span class="secim">${[['oto', 'Oto'], ['acik', 'Açık'], ['koyu', 'Koyu']].map(([k, ad]) => `<button data-is="tema" data-t="${k}" aria-pressed="${S.ayar.tema === k}">${ad}</button>`).join('')}</span></div>
+    ${window.Kabuk?.surumAdi && !yeniSurum ? `<button class="satir" data-is="ara">Sürüm ${Kabuk.surumAdi()}<span class="ara">Güncelleme ara</span></button>` : ''}</section>
     ${oyunda ? '' : '<button class="dugme ana" data-is="kapat">Tamam</button>'}`);
 }
 function ayarDegisti() {
@@ -290,19 +292,28 @@ function sonuc(yeni) {
 $('#istAc').onclick = istatistik; $('#ayarAc').onclick = $('#menuAc').onclick = ayarlar; $('#evAc').onclick = anaEkran;
 $('#gunAc').onclick = () => ac('gunluk'); $('#klasikAc').onclick = () => ac('klasik');
 
-// ---- Güncelleme: yalnız ana ekranda sorulur, oyunu bölmez
-const SURUM = 'https://raw.githubusercontent.com/abdurrahmanayd1n/taskare/main/surum.json', ARA = 6 * 3600e3;
-let yeniSurum = null, soruldu = false, iniyor = false, sonBakis = 0;
-async function guncelBak() {
-  if (!window.Kabuk || Date.now() - sonBakis < ARA) return;
-  try {
-    const r = await fetch(SURUM, { cache: 'no-store' }), s = await r.json();
-    if (!r.ok) return;
-    sonBakis = Date.now();
-    if (!(s.kod > Kabuk.surum())) return;
-    yeniSurum = s; soruldu = false; $('#ayarAc').classList.add('yeni'); $('#menuAc').classList.add('yeni');
-    if (ekran === 'ana' && !pencere.open) guncelSor();
-  } catch { /* internet yoksa oyun sürer, sonraki açılışta yine bakılır */ }
+// ---- Güncelleme: uygulamaya her girişte bakılır; ana ekranda ya da oyuna henüz dokunulmadıysa sorulur, oyunu bölmez
+// İlk adres günceldir ama saatte 60 istekle sınırlı; ikincisi sınırsız ama önbelleği dakikalarca eski kalabiliyor
+const SURUM = [['https://api.github.com/repos/abdurrahmanayd1n/taskare/contents/surum.json', { Accept: 'application/vnd.github.raw' }],
+  ['https://raw.githubusercontent.com/abdurrahmanayd1n/taskare/main/surum.json', {}]], ARA = 2 * 60e3;
+let yeniSurum = null, soruldu = false, iniyor = false, sonBakis = 0, dokunuldu = false;
+addEventListener('pointerdown', () => { dokunuldu = true; }, true);
+async function surumOku() {
+  for (const [u, headers] of SURUM) try {
+    const r = await fetch(u, { cache: 'no-store', headers }), s = await r.json();
+    if (r.ok && s.kod > 0) return s;
+  } catch { /* öbür adrese geç */ }
+  return null; // internet yok: oyun sürer, sonraki girişte yine bakılır
+}
+async function guncelBak(elle) {
+  if (!window.Kabuk || (!elle && Date.now() - sonBakis < ARA)) return;
+  const s = await surumOku();
+  if (s) sonBakis = Date.now();
+  if (s && s.kod > Kabuk.surum()) {
+    if (yeniSurum?.kod !== s.kod) soruldu = false;
+    yeniSurum = s; $('#ayarAc').classList.add('yeni'); $('#menuAc').classList.add('yeni');
+    if (elle || (!soruldu && !pencere.open && (ekran === 'ana' || !dokunuldu))) guncelSor();
+  } else if (elle) { const b = pencere.querySelector('[data-is=ara]'); if (b) b.lastElementChild.textContent = s ? 'En güncel sürüm' : 'İnternet yok'; }
 }
 function guncelSor() {
   soruldu = true;
@@ -312,6 +323,6 @@ function guncelSor() {
 }
 function kurDugme() { const b = $('#kur'); if (b) { b.disabled = iniyor; b.textContent = iniyor ? 'İndiriliyor…' : 'Güncelle'; } }
 function guncelHazir() { iniyor = false; kurDugme(); } // indirme bitti ya da olmadı
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (ekran === 'ana') anaCiz(); guncelBak(); } }); // gün değişmiş olabilir
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { dokunuldu = false; if (ekran === 'ana') anaCiz(); guncelBak(); } }); // gün değişmiş olabilir
 
 anaCiz(); guncelBak();

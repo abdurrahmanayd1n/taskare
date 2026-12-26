@@ -87,6 +87,10 @@ public class MainActivity extends Activity {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
             catch (PackageManager.NameNotFoundException e) { return Integer.MAX_VALUE; }
         }
+        @JavascriptInterface public String surumAdi() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+            catch (PackageManager.NameNotFoundException e) { return ""; }
+        }
         @JavascriptInterface public void guncelle() {
             new Thread(() -> {
                 try { Guncelleyici.indirVeKur(getApplicationContext()); }

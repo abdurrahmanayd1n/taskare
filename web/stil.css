@@ -122,7 +122,7 @@ h2 { font-size: 1.75rem; line-height: 1.15; } h3 { font-size: 1.15rem; text-alig
 .takvim { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: .9rem; font-variant-numeric: tabular-nums; } .takvim > b { grid-column: 1 / -1; font-size: 1rem; } .takvim small { color: var(--soluk); }
 .takvim span { padding: .32rem 0; border-radius: .6rem; } .takvim .tamam { background: #ffc93b; color: #4a2500; } .takvim .bugun { box-shadow: 0 0 0 2px var(--ana2); }
 .satir { width: 100%; min-height: 3.2rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--cizgi); padding: 0 2px; text-align: left; font-size: 1.05rem; }
-.satir:last-child { border: 0; }
+.satir:last-child { border: 0; } .ara { color: var(--soluk); font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; }
 .anahtar { width: 54px; height: 32px; border-radius: 16px; background: #7b9a98; padding: 4px; transition: background .15s; }
 .anahtar::before { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
 [aria-checked=true] .anahtar { background: #35a83a; } [aria-checked=true] .anahtar::before { transform: translateX(22px); }
