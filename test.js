@@ -15,7 +15,7 @@ a.equal(Object.keys(M.SEKIL).length, 41, 'yalnız Block Blast şekilleri');
 let S = S0(); S.oyun.el = [P('111/111/111', 3), P('1'), P('11')];
 a.ok(!M.sigar(S.oyun.tahta, '111/111/111', 6, 0)); a.ok(!M.sigar(S.oyun.tahta, '11', 0, 7)); a.ok(!M.sigar(S.oyun.tahta, '1', -1, 0));
 let h = M.hamle(S, 0, 5, 5, rng);
-a.equal(h.kazanc, 9); a.equal(S.oyun.tahta[63], 3); a.equal(S.oyun.tahta[36], 0); a.equal(S.oyun.el[0], null);
+a.equal(h.kazanc, 0); a.equal(S.oyun.puan, 0); a.equal(S.oyun.tahta[63], 3); a.equal(S.oyun.tahta[36], 0); a.equal(S.oyun.el[0], null);
 let once = JSON.stringify(S);
 a.equal(M.hamle(S, 1, 7, 7, rng), null); a.equal(M.hamle(S, 0, 0, 0, rng), null); a.equal(JSON.stringify(S), once);
 M.hamle(S, 1, 0, 0, rng); M.hamle(S, 2, 0, 1, rng);
@@ -24,20 +24,20 @@ a.ok(S.oyun.el.every(Boolean), 'el bitince yeni üçlü gelir');
 // Satır + sütun birlikte silinir, kesişim iki kez sayılmaz; tahta temizlenirse ek puan
 S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r === 3 || c === 4) && !(r === 3 && c === 4)); S.oyun.el = [P('1'), P('1'), P('1')];
 h = M.hamle(S, 0, 3, 4, rng);
-a.deepEqual([h.satir, h.sutun, h.temiz], [[3], [4], true]); a.equal(h.kazanc, 1 + 20 + M.TEMIZ); a.ok(S.oyun.tahta.every(v => !v));
+a.deepEqual([h.satir, h.sutun, h.temiz], [[3], [4], true]); a.equal(h.kazanc, 20 + M.TEMIZ); a.ok(S.oyun.tahta.every(v => !v));
 a.deepEqual([1, 2, 3, 4, 5, 6, 9].map(M.cizgiPuani), [10, 20, 60, 120, 200, 300, 300]);
 
 // Kombo: art arda silmede çarpan büyür, silmesiz 3. hamlede biter
 S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r < 2 && c < 7) || (r === 7 && c === 0)); S.oyun.el = [P('1'), P('1'), P('1')];
-a.equal(M.hamle(S, 0, 0, 7, rng).kazanc, 11); a.equal(M.hamle(S, 1, 1, 7, rng).kazanc, 21);
+a.equal(M.hamle(S, 0, 0, 7, rng).kazanc, 10); a.equal(M.hamle(S, 1, 1, 7, rng).kazanc, 20);
 for (const [i, kombo] of [[0, 2], [1, 2], [2, 0]]) { S.oyun.el = [P('1'), P('1'), P('1')]; M.hamle(S, 0, 4, i * 2, rng); a.equal(S.oyun.kombo, kombo); }
 a.equal(S.ist.enKombo, 2); a.equal(S.ist.cizgi, 2);
 
 // Oyun sonu: kalan parça hiçbir yere sığmıyorsa biter, istatistiğe bir kez girer
-S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r + c) % 2); S.oyun.el = [P('1'), P('11/11'), null];
+S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r + c) % 2); S.oyun.el = [P('1'), P('11/11'), null]; S.oyun.puan = 50;
 h = M.hamle(S, 0, 0, 0, rng);
 a.ok(h.bitti && S.oyun.bitti); a.equal(S.ist.oyun, 1); a.equal(M.hamle(S, 1, 0, 0, rng), null);
-M.bastan(S, rng); a.equal(S.ist.oyun, 1); a.equal(S.oyun.puan, 0); a.equal(S.oyun.eskiRekor, 1); a.equal(S.rekor, 1);
+M.bastan(S, rng); a.equal(S.ist.oyun, 1); a.equal(S.oyun.puan, 0); a.equal(S.oyun.eskiRekor, 50); a.equal(S.rekor, 50);
 
 // Dağıtım adil: her üçlünün bağımsız aramayla bulunan bir çözümü var. Kayıt her hamlede birebir geri yüklenir.
 const cozulur = (t, el) => !el.length || el.some((id, i) => M.yerler(t, id).some(([r, c]) => cozulur(M.koy(t, id, r, c).tahta, el.filter((_, j) => j !== i))));

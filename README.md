@@ -13,7 +13,7 @@ Dosyayı telefonda aç. Android sorarsa tarayıcına "bilinmeyen uygulama yükle
 - Üç parçayı 8x8 tahtaya sürükle. Dolan satır ve sütun silinir.
 - **Klasik:** Yer bitene kadar puan topla, rekorunu geç.
 - **Günlük bulmaca:** Her gün yeni tahta ve hedef (inci topla ya da puan yap). Her gün bitirdikçe serin uzar.
-- Taş başına 1 puan; bir hamlede 1-6 çizgi 10, 20, 60, 120, 200, 300 puan, kombo sayısıyla çarpılır. Üç hamle silmezsen kombo biter. Tahtayı tümden temizlemek 300 puan.
+- Puan yalnız silmekten gelir: bir hamlede 1-6 çizgi 10, 20, 60, 120, 200, 300 puan, kombo sayısıyla çarpılır. Üç hamle silmezsen kombo biter. Tahtayı tümden temizlemek 300 puan.
 - Dönüşleriyle 41 şekil var. Gelen her üçlünün üçünü de yerleştirmenin en az bir yolu vardır.
 - Oyun her hamlede telefona kaydedilir; kapatıp açınca kaldığı yerden sürer.
 

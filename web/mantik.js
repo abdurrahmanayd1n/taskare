@@ -139,7 +139,7 @@ function hamle(S, i, r, c, rng, o = S.oyun) {
   const k = koy(o.tahta, p.id, r, c, p.renk), n = k.satir.length + k.sutun.length;
   if (n) { o.kombo++; o.bos = 0; } else if (++o.bos >= KOMBO_SURE) o.kombo = 0;
   const temiz = n > 0 && k.tahta.every(v => !v);
-  const kazanc = SEKIL[p.id].h.length + cizgiPuani(n) * Math.max(1, o.kombo) + (temiz ? TEMIZ : 0);
+  const kazanc = cizgiPuani(n) * o.kombo + (temiz ? TEMIZ : 0); // taş koymak puan vermez, yalnız silmek verir
   o.tahta = k.tahta; o.puan += kazanc; o.hamle++;
   o.el[i] = null;
   const yeniEl = o.el.every(x => !x);
