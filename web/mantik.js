@@ -87,7 +87,8 @@ function dagit(t, rng = Math.random) {
 }
 
 const CIZGI = [0, 10, 20, 60, 120, 200, 300];
-const cizgiPuani = n => CIZGI[Math.min(n, 6)]; // taban; kombo sayısıyla çarpılır
+// Block Blast oynanış videosundaki puanlarla sınandı: taban x kombo, kombo 6'dan sonra 1,5 ve 11'den sonra 2 kat
+const cizgiPuani = (n, kombo) => CIZGI[Math.min(n, 6)] * kombo * (kombo > 10 ? 2 : kombo > 5 ? 1.5 : 1);
 const TEMIZ = 300;
 
 const yeniOyun = (rekor, rng) => ({ tahta: bosTahta(), el: dagit(bosTahta(), rng), puan: 0, kombo: 0, bos: 0, hamle: 0, eskiRekor: rekor, bitti: false });
@@ -119,7 +120,7 @@ function gunBolum(g) {
   // Baştan dolu çizgi kalmasın
   for (let a = 0; a < 8; a++) for (const f of [c => a * 8 + c, c => c * 8 + a]) if ([...Array(8).keys()].every(c => tahta[f(c)])) for (const c of [3, 4]) { tahta[f(c)] = 0; inci[f(c)] = 0; }
   const n = inci.reduce((x, y) => x + y);
-  return { tahta, inci, hedef: n ? { tur: 'inci', n } : { tur: 'puan', n: 300 + (r() * 5 | 0) * 50 } };
+  return { tahta, inci, hedef: n ? { tur: 'inci', n } : { tur: 'puan', n: 400 + (r() * 5 | 0) * 100 } };
 }
 function gunBaslat(S, g, rng) {
   const b = gunBolum(g);
@@ -137,9 +138,10 @@ function hamle(S, i, r, c, rng, o = S.oyun) {
   const p = o.el[i], gunluk = o === S.gun;
   if (!p || o.bitti || !sigar(o.tahta, p.id, r, c)) return null;
   const k = koy(o.tahta, p.id, r, c, p.renk), n = k.satir.length + k.sutun.length;
-  if (n) { o.kombo++; o.bos = 0; } else if (++o.bos >= KOMBO_SURE) o.kombo = 0;
+  // Kombo silinen çizgi kadar büyür. Kopunca -1'e iner: kopuştan sonraki ilk ikili silme de 1'den başlar
+  if (n) { o.kombo = Math.max(1, o.kombo + n); o.bos = 0; } else if (++o.bos >= KOMBO_SURE) o.kombo = -1;
   const temiz = n > 0 && k.tahta.every(v => !v);
-  const kazanc = cizgiPuani(n) * o.kombo + (temiz ? TEMIZ : 0); // taş koymak puan vermez, yalnız silmek verir
+  const cizgi = n ? cizgiPuani(n, o.kombo) : 0, kazanc = SEKIL[p.id].h.length + cizgi + (temiz ? TEMIZ : 0);
   o.tahta = k.tahta; o.puan += kazanc; o.hamle++;
   o.el[i] = null;
   const yeniEl = o.el.every(x => !x);
@@ -153,10 +155,11 @@ function hamle(S, i, r, c, rng, o = S.oyun) {
   } else S.rekor = Math.max(S.rekor, o.puan);
   const t = S.ist;
   t.hamle++; t.cizgi += n; t.temiz += temiz;
-  t.enKombo = Math.max(t.enKombo, o.kombo); t.enHamle = Math.max(t.enHamle, kazanc);
+  t.enKombo = Math.max(t.enKombo, o.kombo - 1); // ekranda yazan sayı
+  t.enHamle = Math.max(t.enHamle, kazanc);
   o.bitti = o.kazandi || !oynanir(o);
   if (o.bitti && !gunluk) oyunuSay(S);
-  return { ...k, inciler, n, kazanc, temiz, kombo: o.kombo, yeniEl, bitti: o.bitti };
+  return { ...k, inciler, n, cizgi, kazanc, temiz, kombo: o.kombo, yeniEl, bitti: o.bitti };
 }
 /** Yeni oyun başlatır; yarım bırakılan oyun da istatistiğe girer. */
 function bastan(S, rng) {
@@ -183,7 +186,7 @@ function kayitCoz(metin, rng) {
   const saglam = o => o && Array.isArray(o.tahta) && o.tahta.length === N * N && o.tahta.every(renkMi)
     && Array.isArray(o.el) && o.el.length === 3 && o.el.some(Boolean)
     && o.el.every(p => p === null || (p && Object.prototype.hasOwnProperty.call(SEKIL, p.id) && renkMi(p.renk) && p.renk))
-    && ['puan', 'kombo', 'bos', 'hamle', 'eskiRekor'].every(a => sayi(o[a])) && typeof o.bitti === 'boolean';
+    && ['puan', 'bos', 'hamle', 'eskiRekor'].every(a => sayi(o[a])) && (o.kombo === -1 || sayi(o.kombo)) && typeof o.bitti === 'boolean';
   if (saglam(k.oyun)) S.oyun = k.oyun; else S.oyun.eskiRekor = S.rekor;
   const g = k.gun;
   if (saglam(g) && tarihMi(g.tarih) && Array.isArray(g.inci) && g.inci.length === N * N && g.inci.every(x => x === 0 || x === 1)

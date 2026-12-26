@@ -100,8 +100,8 @@ function ustCiz() {
   if (h) $('#ilerleme i').style.transform = `scaleX(${Math.min(1, (h.tur === 'inci' ? o.toplanan : o.puan) / h.n)})`;
   $('#oyun').classList.toggle('rekorda', !h && o.eskiRekor > 0 && o.puan > o.eskiRekor);
   const k = $('#kombo'); k.classList.toggle('acik', o.kombo > 1);
-  if (o.kombo > 1) k.innerHTML = `Kombo ${o.kombo}<span>${'<i></i>'.repeat(M.KOMBO_SURE - o.bos)}</span>`; // noktalar: kombo bitmeden kalan hamle
-  tahta.dataset.alev = o.kombo > 6 ? 3 : o.kombo > 3 ? 2 : o.kombo > 1 ? 1 : 0;
+  if (o.kombo > 1) k.innerHTML = `Kombo${o.kombo > 2 ? ' ' + (o.kombo - 1) : ''}<span>${'<i></i>'.repeat(M.KOMBO_SURE - o.bos)}</span>`; // noktalar: kombo bitmeden kalan hamle
+  tahta.dataset.alev = o.kombo > 10 ? 3 : o.kombo > 5 ? 2 : o.kombo > 1 ? 1 : 0; // çarpan basamakları
 }
 function hepsiniCiz(yeni) { $('#oyun').classList.remove('bitti'); yazilar.replaceChildren(); tahtaCiz(); elCiz(yeni); ustCiz(); puanYaz(); }
 let sayan = 0;
@@ -202,8 +202,8 @@ function patlat(h, r, c, kb, kutu, renk, orta) {
   if (h.temiz) { Efekt.halka(kutu.left + boy / 2, kutu.top + boy / 2, boy * .8, '#ffe184', .8); Efekt.konfeti(80); Ses.cal('kazan', 1, .8, .2); }
   if (h.kombo > 1) canlandir($('#kombo'), { transform: ['translate(-50%,-50%) scale(.6)', 'translate(-50%,-50%) scale(1.35)', 'translate(-50%,-50%) scale(1)'] }, { duration: 380, easing: 'ease-out' });
   const y = document.createElement('div'); y.className = 'kazanc';
-  const ust = h.temiz ? 'Tertemiz!' : OVGU[Math.min(h.n, 5)];
-  y.innerHTML = `${ust ? `<em class="v${Math.min(h.n, 5)}">${ust}</em>` : ''}<b>+${sayi(h.kazanc)}</b>`;
+  const ust = h.temiz ? `Tertemiz! +${M.TEMIZ}` : OVGU[Math.min(h.n, 5)];
+  y.innerHTML = `${ust ? `<em class="v${Math.min(h.n, 5)}">${ust}</em>` : ''}<b>+${sayi(h.cizgi)}</b>`;
   y.style.top = Math.min(78, Math.max(20, (r + .5) * 12.5)) + '%'; y.style.left = Math.min(68, Math.max(32, (c + .5) * 12.5)) + '%';
   Object.assign(yazilar.style, { left: kutu.left + 'px', top: kutu.top + 'px', width: boy + 'px', height: boy + 'px' }); yazilar.style.setProperty('--h', kb + 'px');
   yazilar.append(y);

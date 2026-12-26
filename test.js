@@ -15,7 +15,7 @@ a.equal(Object.keys(M.SEKIL).length, 41, 'yalnız Block Blast şekilleri');
 let S = S0(); S.oyun.el = [P('111/111/111', 3), P('1'), P('11')];
 a.ok(!M.sigar(S.oyun.tahta, '111/111/111', 6, 0)); a.ok(!M.sigar(S.oyun.tahta, '11', 0, 7)); a.ok(!M.sigar(S.oyun.tahta, '1', -1, 0));
 let h = M.hamle(S, 0, 5, 5, rng);
-a.equal(h.kazanc, 0); a.equal(S.oyun.puan, 0); a.equal(S.oyun.tahta[63], 3); a.equal(S.oyun.tahta[36], 0); a.equal(S.oyun.el[0], null);
+a.deepEqual([h.kazanc, h.cizgi, S.oyun.puan], [9, 0, 9]); a.equal(S.oyun.tahta[63], 3); a.equal(S.oyun.tahta[36], 0); a.equal(S.oyun.el[0], null);
 let once = JSON.stringify(S);
 a.equal(M.hamle(S, 1, 7, 7, rng), null); a.equal(M.hamle(S, 0, 0, 0, rng), null); a.equal(JSON.stringify(S), once);
 M.hamle(S, 1, 0, 0, rng); M.hamle(S, 2, 0, 1, rng);
@@ -24,20 +24,29 @@ a.ok(S.oyun.el.every(Boolean), 'el bitince yeni üçlü gelir');
 // Satır + sütun birlikte silinir, kesişim iki kez sayılmaz; tahta temizlenirse ek puan
 S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r === 3 || c === 4) && !(r === 3 && c === 4)); S.oyun.el = [P('1'), P('1'), P('1')];
 h = M.hamle(S, 0, 3, 4, rng);
-a.deepEqual([h.satir, h.sutun, h.temiz], [[3], [4], true]); a.equal(h.kazanc, 20 + M.TEMIZ); a.ok(S.oyun.tahta.every(v => !v));
-a.deepEqual([1, 2, 3, 4, 5, 6, 9].map(M.cizgiPuani), [10, 20, 60, 120, 200, 300, 300]);
+a.deepEqual([h.satir, h.sutun, h.temiz], [[3], [4], true]); a.deepEqual([h.kazanc, h.cizgi], [1 + 40 + M.TEMIZ, 40]); a.ok(S.oyun.tahta.every(v => !v));
+a.deepEqual([1, 2, 3, 4, 5, 6, 9].map(n => M.cizgiPuani(n, 1)), [10, 20, 60, 120, 200, 300, 300]);
+// Gerçek oyun videosundan okunan hamleler: [çizgi, ekrandaki kombo + 1, ekranda yazan puan]
+for (const [n, k, p] of [[1, 1, 10], [2, 2, 40], [1, 2, 20], [2, 1, 20], [3, 4, 240], [1, 5, 50], [1, 6, 90], [3, 9, 810], [1, 10, 150], [1, 11, 220], [1, 12, 240], [1, 14, 280], [1, 15, 300],
+  [2, 5, 100], [2, 7, 210], [2, 9, 270], [2, 11, 440], [2, 13, 520], [2, 4, 80], [1, 7, 105], [1, 8, 120], [3, 2, 120], [2, 3, 60]]) a.equal(M.cizgiPuani(n, k), p, `${n} çizgi, kombo ${k}`);
 
 // Kombo: art arda silmede çarpan büyür, silmesiz 3. hamlede biter
 S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r < 2 && c < 7) || (r === 7 && c === 0)); S.oyun.el = [P('1'), P('1'), P('1')];
-a.equal(M.hamle(S, 0, 0, 7, rng).kazanc, 10); a.equal(M.hamle(S, 1, 1, 7, rng).kazanc, 20);
-for (const [i, kombo] of [[0, 2], [1, 2], [2, 0]]) { S.oyun.el = [P('1'), P('1'), P('1')]; M.hamle(S, 0, 4, i * 2, rng); a.equal(S.oyun.kombo, kombo); }
-a.equal(S.ist.enKombo, 2); a.equal(S.ist.cizgi, 2);
+a.equal(M.hamle(S, 0, 0, 7, rng).kazanc, 11); a.equal(M.hamle(S, 1, 1, 7, rng).kazanc, 21);
+for (const [i, kombo] of [[0, 2], [1, 2], [2, -1]]) { S.oyun.el = [P('1'), P('1'), P('1')]; M.hamle(S, 0, 4, i * 2, rng); a.equal(S.oyun.kombo, kombo); }
+a.equal(S.ist.enKombo, 1); a.equal(S.ist.cizgi, 2);
+
+// Kombo silinen çizgi kadar büyür; kopuştan sonra ilk silme 1 (üçlüyse 2) ile başlar
+for (const [once, n, sonra] of [[0, 2, 2], [1, 3, 4], [6, 3, 9], [-1, 1, 1], [-1, 2, 1], [-1, 3, 2]]) {
+  S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r < n && c < 7) || (r === 7 && c === 0)); S.oyun.kombo = once;
+  S.oyun.el = [P(['', '1', '1/1', '1/1/1'][n]), P('1'), P('1')]; M.hamle(S, 0, 0, 7, rng); a.equal(S.oyun.kombo, sonra);
+}
 
 // Oyun sonu: kalan parça hiçbir yere sığmıyorsa biter, istatistiğe bir kez girer
 S = S0(); S.oyun.tahta = doldur(M.bosTahta(), (r, c) => (r + c) % 2); S.oyun.el = [P('1'), P('11/11'), null]; S.oyun.puan = 50;
 h = M.hamle(S, 0, 0, 0, rng);
 a.ok(h.bitti && S.oyun.bitti); a.equal(S.ist.oyun, 1); a.equal(M.hamle(S, 1, 0, 0, rng), null);
-M.bastan(S, rng); a.equal(S.ist.oyun, 1); a.equal(S.oyun.puan, 0); a.equal(S.oyun.eskiRekor, 50); a.equal(S.rekor, 50);
+M.bastan(S, rng); a.equal(S.ist.oyun, 1); a.equal(S.oyun.puan, 0); a.equal(S.oyun.eskiRekor, 51); a.equal(S.rekor, 51);
 
 // Dağıtım adil: her üçlünün bağımsız aramayla bulunan bir çözümü var. Kayıt her hamlede birebir geri yüklenir.
 const cozulur = (t, el) => !el.length || el.some((id, i) => M.yerler(t, id).some(([r, c]) => cozulur(M.koy(t, id, r, c).tahta, el.filter((_, j) => j !== i))));
